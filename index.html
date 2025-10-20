@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atlas Maintenance Demo - Home</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .container {
+            text-align: center;
+            max-width: 800px;
+            padding: 2rem;
+        }
+
+        .logo {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            opacity: 0.9;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            margin-bottom: 3rem;
+            opacity: 0.8;
+        }
+
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .demo-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease, background 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .demo-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .demo-card-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .demo-card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .demo-card-description {
+            opacity: 0.8;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+
+        .demo-card-role {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            font-style: italic;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .metric-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .cta-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .cta-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .cta-text {
+            opacity: 0.8;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 768px) {
+            .demo-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .logo {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">⚡ ATLAS</div>
+        <div class="tagline">Maintenance Data Accuracy System</div>
+        <div class="subtitle">Transforming EV Infrastructure Maintenance Through Digital Innovation</div>
+
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-value">96.2%</div>
+                <div class="metric-label">Data Accuracy</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value">2.1h</div>
+                <div class="metric-label">Avg MTTR</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value">47%</div>
+                <div class="metric-label">Faster Resolution</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value">$2.2M</div>
+                <div class="metric-label">Annual Benefit</div>
+            </div>
+        </div>
+
+        <div class="demo-grid">
+            <a href="operations-dashboard.html" class="demo-card">
+                <div class="demo-card-icon">📊</div>
+                <div class="demo-card-title">Operations Dashboard</div>
+                <div class="demo-card-description">
+                    Command center for ticket creation, real-time monitoring, and analytics. 
+                    Features smart technician assignment and predictive maintenance alerts.
+                </div>
+                <div class="demo-card-role">For Operations Managers</div>
+            </a>
+
+            <a href="technician-mobile.html" class="demo-card">
+                <div class="demo-card-icon">📱</div>
+                <div class="demo-card-title">Technician Mobile App</div>
+                <div class="demo-card-description">
+                    Mobile-first PWA with offline capability, real-time validation, 
+                    and seamless field data capture with GPS verification.
+                </div>
+                <div class="demo-card-role">For Field Technicians</div>
+            </a>
+        </div>
+
+        <div class="cta-section">
+            <div class="cta-title">🚀 Demo Scenarios Available</div>
+            <div class="cta-text">
+                Experience the complete Atlas workflow from critical incident response to routine maintenance. 
+                Each interface demonstrates real-time validation, AI-powered insights, and seamless data integration 
+                that reduces maintenance errors by 75% while improving resolution times by 47%.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Add some interactive animations
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.demo-card, .metric-card');
+            
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        });
+    </script>
+</body>
+</html>

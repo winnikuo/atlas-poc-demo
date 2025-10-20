@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atlas Production - Admin Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            line-height: 1.5;
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dashboard-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .last-updated {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .refresh-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .refresh-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .status-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .status-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #e2e8f0;
+        }
+
+        .status-card.healthy {
+            border-left-color: #10b981;
+        }
+
+        .status-card.warning {
+            border-left-color: #f59e0b;
+        }
+
+        .status-card.critical {
+            border-left-color: #ef4444;
+        }
+
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .status-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .status-indicator {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-indicator.healthy {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-indicator.warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-indicator.critical {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-label {
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+
+        .metric-trend {
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        .trend-up {
+            color: #10b981;
+        }
+
+        .trend-down {
+            color: #ef4444;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .sidebar-content {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .widget {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .widget-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .widget-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .widget-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: #475569;
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background: #e2e8f0;
+        }
+
+        .action-btn.primary {
+            background: #4f46e5;
+            color: white;
+            border-color: #4f46e5;
+        }
+
+        .action-btn.primary:hover {
+            background: #4338ca;
+        }
+
+        .chart-container {
+            height: 300px;
+            position: relative;
+        }
+
+        .integration-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .integration-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .integration-info {
+            flex: 1;
+        }
+
+        .integration-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .integration-status {
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+
+        .integration-metrics {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .metric-chip {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 0.25rem 0.75rem;
+            font-size: 0.8rem;
+        }
+
+        .integration-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .control-btn {
+            background: none;
+            border: 1px solid #cbd5e1;
+            color: #64748b;
+            padding: 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .control-btn:hover {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .log-container {
+            max-height: 400px;
+            overflow-y: auto;
+            background: #1e293b;
+            border-radius: 8px;
+            padding: 1rem;
+        }
+
+        .log-entry {
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+            white-space: pre-wrap;
+        }
+
+        .log-timestamp {
+            color: #94a3b8;
+        }
+
+        .log-level {
+            font-weight: 600;
+            margin-left: 0.5rem;
+            margin-right: 0.5rem;
+        }
+
+        .log-level.info {
+            color: #60a5fa;
+        }
+
+        .log-level.warn {
+            color: #fbbf24;
+        }
+
+        .log-level.error {
+            color: #f87171;
+        }
+
+        .log-message {
+            color: #e2e8f0;
+        }
+
+        .alert-banner {
+            background: linear-gradient(90deg, #fef3c7 0%, #fed7aa 100%);
+            border: 1px solid #f59e0b;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            display: none;
+        }
+
+        .alert-banner.visible {
+            display: block;
+        }
+
+        .alert-content {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .alert-icon {
+            font-size: 1.5rem;
+        }
+
+        .alert-text {
+            flex: 1;
+        }
+
+        .alert-title {
+            font-weight: 600;
+            color: #92400e;
+            margin-bottom: 0.25rem;
+        }
+
+        .alert-description {
+            color: #b45309;
+            font-size: 0.9rem;
+        }
+
+        .alert-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 50%;
+            border-top-color: #4f46e5;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #64748b;
+        }
+
+        .modal-close:hover {
+            color: #374151;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .status-overview {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            }
+        }
+
+        @media (max-width: 640px) {
+            .dashboard-container {
+                padding: 1rem;
+            }
+            
+            .status-overview {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="dashboard-header">
+        <div class="header-content">
+            <div>
+                <div class="dashboard-title">🎛️ Atlas Production Dashboard</div>
+                <div style="font-size: 0.9rem; opacity: 0.8; margin-top: 0.25rem;">
+                    Data Integration & System Monitoring
+                </div>
+            </div>
+            <div class="header-controls">
+                <div class="last-updated" id="lastUpdated">
+                    Last updated: Loading...
+                </div>
+                <button class="refresh-btn" onclick="refreshDashboard()">
+                    <span id="refreshIcon">🔄</span> Refresh
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="alert-banner" id="alertBanner">
+        <div class="alert-content">
+            <div class="alert-icon">⚠️</div>
+            <div class="alert-text">
+                <div class="alert-title" id="alertTitle">System Alert</div>
+                <div class="alert-description" id="alertDescription">Alert details</div>
+            </div>
+            <div class="alert-actions">
+                <button class="action-btn" onclick="dismissAlert()">Dismiss</button>
+                <button class="action-btn primary" onclick="viewDetails()">View Details</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- System Status Overview -->
+        <div class="status-overview" id="statusOverview">
+            <!-- Status cards will be populated by JavaScript -->
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="main-content">
+                <!-- Integration Performance Chart -->
+                <div class="widget">
+                    <div class="widget-header">
+                        <div class="widget-title">📊 Integration Performance (24 Hours)</div>
+                        <div class="widget-actions">
+                            <button class="action-btn" onclick="exportMetrics()">Export</button>
+                            <button class="action-btn" onclick="configureAlerts()">Alerts</button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Data Quality Metrics -->
+                <div class="widget">
+                    <div class="widget-header">
+                        <div class="widget-title">🔍 Data Quality Dashboard</div>
+                        <div class="widget-actions">
+                            <button class="action-btn" onclick="runQualityCheck()">Run Check</button>
+                            <button class="action-btn primary" onclick="viewQualityReport()">Full Report</button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="qualityChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recent Activity Logs -->
+                <div class="widget">
+                    <div class="widget-header">
+                        <div class="widget-title">📝 System Logs</div>
+                        <div class="widget-actions">
+                            <button class="action-btn" onclick="clearLogs()">Clear</button>
+                            <button class="action-btn" onclick="downloadLogs()">Download</button>
+                        </div>
+                    </div>
+                    <div class="log-container" id="logContainer">
+                        <!-- Logs will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-content">
+                <!-- Integration Systems Status -->
+                <div class="widget">
+                    <div class="widget-header">
+                        <div class="widget-title">🔗 Integration Systems</div>
+                        <div class="widget-actions">
+                            <button class="action-btn primary" onclick="openManualSync()">Manual Sync</button>
+                        </div>
+                    </div>
+                    <div class="integration-list" id="integrationList">
+                        <!-- Integration items will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="widget">
+                    <div class="widget-header">
+                        <div class="widget-title">⚡ Quick Actions</div>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <button class="action-btn primary" onclick="triggerFullSync()" style="width: 100%;">
+                            🔄 Trigger Full Data Sync
+                        </button>
+                        <button class="action-btn" onclick="restartProcessing()" style="width: 100%;">
+                            🔃 Restart Processing Queues
+                        </button>
+                        <button class="action-btn" onclick="clearErrorQueue()" style="width: 100%;">
+                            🗑️ Clear Error Queue
+                        </button>
+                        <button class="action-btn" onclick="generateReport()" style="width: 100%;">
+                            📋 Generate Status Report
+                        </button>
+                    </div>
+                </div>
+
+                <!-- System Health -->
+                <div class="widget">
+                    <div class="widget-header">
+                        <div class="widget-title">❤️ System Health</div>
+                    </div>
+                    <div id="healthMetrics">
+                        <!-- Health metrics will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manual Sync Modal -->
+    <div id="syncModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeSyncModal()">&times;</span>
+            <h2 style="margin-bottom: 1.5rem;">Manual Data Synchronization</h2>
+            
+            <div class="form-group">
+                <label class="form-label">Target System</label>
+                <select class="form-select" id="syncSystem">
+                    <option value="all">All Systems</option>
+                    <option value="sim">SIM Ticketing</option>
+                    <option value="apm">Hexagon APM</option>
+                    <option value="site">Site Management</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Sync Type</label>
+                <select class="form-select" id="syncType">
+                    <option value="incremental">Incremental (Last 24 hours)</option>
+                    <option value="full">Full Resync</option>
+                    <option value="validation_only">Validation Only</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Priority</label>
+                <select class="form-select" id="syncPriority">
+                    <option value="normal">Normal</option>
+                    <option value="high">High Priority</option>
+                    <option value="critical">Critical (Override Rate Limits)</option>
+                </select>
+            </div>
+            
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button class="action-btn" onclick="closeSyncModal()" style="flex: 1;">Cancel</button>
+                <button class="action-btn primary" onclick="executeSyncAction()" style="flex: 1;">
+                    <span id="syncButtonText">Start Synchronization</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dashboard Configuration
+        const DASHBOARD_CONFIG = {
+            apiBaseUrl: 'https://7c7c7hqgt2.execute-api.us-east-2.amazonaws.com/dev',
+            refreshInterval: 30000, // 30 seconds
+            chartUpdateInterval: 60000 // 1 minute
+        };
+
+        // Global State
+        let dashboardData = {
+            systemHealth: [],
+            integrationMetrics: [],
+            qualityMetrics: {},
+            recentLogs: []
+        };
+
+        let performanceChart = null;
+        let qualityChart = null;
+        let refreshTimer = null;
+
+        // Initialize Dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDashboard();
+            startAutoRefresh();
+        });
+
+        async function initializeDashboard() {
+            try {
+                showLoading(true);
+                await loadDashboardData();
+                renderStatusOverview();
+                renderIntegrationList();
+                renderHealthMetrics();
+                renderLogs();
+                initializeCharts();
+                updateLastRefreshed();
+                showLoading(false);
+            } catch (error) {
+                console.error('Dashboard initialization failed:', error);
+                showAlert('Dashboard Error', `Failed to load dashboard data: ${error.message}`, 'error');
+                showLoading(false);
+            }
+        }
+
+        async function loadDashboardData() {
+            try {
+                // Load system health data
+                const healthResponse = await fetch(`${DASHBOARD_CONFIG.apiBaseUrl}/monitoring/health`);
+                if (healthResponse.ok) {
+                    const healthData = await healthResponse.json();
+                    dashboardData.systemHealth = healthData.services || [];
+                }
+
+                // Load integration metrics
+                const metricsResponse = await fetch(`${DASHBOARD_CONFIG.apiBaseUrl}/monitoring/metrics`);
+                if (metricsResponse.ok) {
+                    const metricsData = await metricsResponse.json();
+                    dashboardData.integrationMetrics = metricsData.metrics || [];
+                }
+
+                // Load recent logs
+                const logsResponse = await fetch(`${DASHBOARD_CONFIG.apiBaseUrl}/monitoring/logs?limit=50`);
+                if (logsResponse.ok) {
+                    const logsData = await logsResponse.json();
+                    dashboardData.recentLogs = logsData.logs || generateMockLogs();
+                } else {
+                    dashboardData.recentLogs = generateMockLogs();
+                }
+
+            } catch (error) {
+                console.warn('Using fallback data due to API error:', error);
+                dashboardData = generateMockData();
+            }
+        }
+
+        function renderStatusOverview() {
+            const container = document.getElementById('statusOverview');
+            
+            // Calculate overall metrics
+            const totalProcessed = dashboardData.integrationMetrics.reduce((sum, m) => sum + m.files_processed_today, 0);
+            const avgSuccessRate = dashboardData.integrationMetrics.reduce((sum, m) => sum + m.success_rate, 0) / Math.max(dashboardData.integrationMetrics.length, 1);
+            const totalErrors = dashboardData.integrationMetrics.reduce((sum, m) => sum + m.errors_last_hour, 0);
+            const avgProcessingTime = dashboardData.integrationMetrics.reduce((sum, m) => sum + m.avg_processing_time_minutes, 0) / Math.max(dashboardData.integrationMetrics.length, 1);
+
+            // Determine overall system status
+            const criticalServices = dashboardData.systemHealth.filter(h => h.status === 'critical').length;
+            const warningServices = dashboardData.systemHealth.filter(h => h.status === 'warning').length;
+            
+            let systemStatus = 'healthy';
+            if (criticalServices > 0) systemStatus = 'critical';
+            else if (warningServices > 0) systemStatus = 'warning';
+
+            const statusCards = [
+                {
+                    title: 'System Status',
+                    value: systemStatus.charAt(0).toUpperCase() + systemStatus.slice(1),
+                    label: `${dashboardData.systemHealth.length} services monitored`,
+                    status: systemStatus,
+                    trend: criticalServices === 0 ? 'stable' : 'down'
+                },
+                {
+                    title: 'Files Processed Today',
+                    value: totalProcessed.toLocaleString(),
+                    label: 'across all integration systems',
+                    status: totalProcessed > 100 ? 'healthy' : 'warning',
+                    trend: 'up'
+                },
+                {
+                    title: 'Success Rate',
+                    value: `${avgSuccessRate.toFixed(1)}%`,
+                    label: 'last 24 hours average',
+                    status: avgSuccessRate >= 95 ? 'healthy' : avgSuccessRate >= 90 ? 'warning' : 'critical',
+                    trend: avgSuccessRate >= 95 ? 'up' : 'down'
+                },
+                {
+                    title: 'Processing Time',
+                    value: `${avgProcessingTime.toFixed(1)}m`,
+                    label: 'average processing time',
+                    status: avgProcessingTime <= 5 ? 'healthy' : avgProcessingTime <= 10 ? 'warning' : 'critical',
+                    trend: avgProcessingTime <= 5 ? 'up' : 'down'
+                },
+                {
+                    title: 'Active Errors',
+                    value: totalErrors.toString(),
+                    label: 'errors in the last hour',
+                    status: totalErrors === 0 ? 'healthy' : totalErrors <= 5 ? 'warning' : 'critical',
+                    trend: totalErrors === 0 ? 'up' : 'down'
+                }
+            ];
+
+            container.innerHTML = statusCards.map(card => `
+                <div class="status-card ${card.status}">
+                    <div class="status-header">
+                        <div class="status-title">${card.title}</div>
+                        <div class="status-indicator ${card.status}">${card.status}</div>
+                    </div>
+                    <div class="metric-value">${card.value}</div>
+                    <div class="metric-label">${card.label}</div>
+                    <div class="metric-trend ${card.trend === 'up' ? 'trend-up' : card.trend === 'down' ? 'trend-down' : ''}">
+                        ${card.trend === 'up' ? '↗️ Trending up' : card.trend === 'down' ? '↘️ Trending down' : '➡️ Stable'}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderIntegrationList() {
+            const container = document.getElementById('integrationList');
+            
+            const integrations = [
+                { name: 'SIM Ticketing', system: 'SIM', endpoint: 'SIM API' },
+                { name: 'Hexagon APM', system: 'APM', endpoint: 'APM API' },
+                { name: 'Site Management', system: 'Site', endpoint: 'Site API' }
+            ];
+
+            container.innerHTML = integrations.map(integration => {
+                const metrics = dashboardData.integrationMetrics.find(m => m.system === integration.system) || {
+                    files_processed_today: 0,
+                    success_rate: 0,
+                    errors_last_hour: 0,
+                    last_successful_processing: null
+                };
+
+                const status = metrics.success_rate >= 95 ? 'healthy' : metrics.success_rate >= 90 ? 'warning' : 'critical';
+                const lastSync = metrics.last_successful_processing 
+                    ? new Date(metrics.last_successful_processing).toLocaleTimeString()
+                    : 'No recent sync';
+
+                return `
+                    <div class="integration-item">
+                        <div class="integration-info">
+                            <div class="integration-name">${integration.name}</div>
+                            <div class="integration-status">
+                                <span class="status-indicator ${status}" style="margin-right: 0.5rem;">${status}</span>
+                                Last sync: ${lastSync}
+                            </div>
+                        </div>
+                        <div class="integration-metrics">
+                            <div class="metric-chip">
+                                📊 ${metrics.success_rate.toFixed(1)}%
+                            </div>
+                            <div class="metric-chip">
+                                📁 ${metrics.files_processed_today}
+                            </div>
+                            <div class="metric-chip">
+                                ❌ ${metrics.errors_last_hour}
+                            </div>
+                        </div>
+                        <div class="integration-controls">
+                            <button class="control-btn" onclick="syncSystem('${integration.system}')" title="Sync Now">
+                                🔄
+                            </button>
+                            <button class="control-btn" onclick="viewSystemLogs('${integration.system}')" title="View Logs">
+                                📝
+                            </button>
+                            <button class="control-btn" onclick="configureSystem('${integration.system}')" title="Configure">
+                                ⚙️
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderHealthMetrics() {
+            const container = document.getElementById('healthMetrics');
+            
+            const healthServices = dashboardData.systemHealth.length > 0 
+                ? dashboardData.systemHealth 
+                : [
+                    { service: 'database', status: 'healthy', response_time_ms: 45 },
+                    { service: 's3_storage', status: 'healthy', response_time_ms: 120 },
+                    { service: 'lambda_functions', status: 'warning', response_time_ms: 890 },
+                    { service: 'sqs_queues', status: 'healthy', response_time_ms: 23 }
+                ];
+
+            container.innerHTML = healthServices.map(service => `
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: #f8fafc; border-radius: 6px; margin-bottom: 0.5rem;">
+                    <div>
+                        <div style="font-weight: 600; text-transform: capitalize;">${service.service.replace('_', ' ')}</div>
+                        <div style="font-size: 0.8rem; color: #64748b;">${service.response_time_ms}ms response</div>
+                    </div>
+                    <div class="status-indicator ${service.status}">${service.status}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderLogs() {
+            const container = document.getElementById('logContainer');
+            
+            container.innerHTML = dashboardData.recentLogs.map(log => `
+                <div class="log-entry">
+                    <span class="log-timestamp">${log.timestamp}</span>
+                    <span class="log-level ${log.level}">[${log.level.toUpperCase()}]</span>
+                    <span class="log-message">${log.message}</span>
+                </div>
+            `).join('');
+
+            // Auto-scroll to bottom
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function initializeCharts() {
+            initializePerformanceChart();
+            initializeQualityChart();
+        }
+
+        function initializePerformanceChart() {
+            const ctx = document.getElementById('performanceChart').getContext('2d');
+            
+            // Generate sample data for the last 24 hours
+            const hours = Array.from({length: 24}, (_, i) => {
+                const date = new Date();
+                date.setHours(date.getHours() - (23 - i));
+                return date.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+            });
+
+            const successRates = Array.from({length: 24}, () => 
+                Math.random() * 10 + 90 // 90-100% success rate
+            );
+
+            const processingTimes = Array.from({length: 24}, () => 
+                Math.random() * 5 + 2 // 2-7 minutes processing time
+            );
+
+            performanceChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: hours,
+                    datasets: [
+                        {
+                            label: 'Success Rate (%)',
+                            data: successRates,
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Avg Processing Time (min)',
+                            data: processingTimes,
+                            borderColor: '#6366f1',
+                            backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    scales: {
+                        x: {
+                            display: true,
+                            title: {
+                                display: true,
+                                text: 'Time (Last 24 Hours)'
+                            }
+                        },
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Success Rate (%)'
+                            },
+                            min: 85,
+                            max: 100
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: 'Processing Time (minutes)'
+                            },
+                            grid: {
+                                drawOnChartArea: false,
+                            },
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    }
+                }
+            });
+        }
+
+        function initializeQualityChart() {
+            const ctx = document.getElementById('qualityChart').getContext('2d');
+            
+            qualityChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['High Quality', 'Medium Quality', 'Low Quality', 'Failed Validation'],
+                    datasets: [{
+                        data: [85, 10, 3, 2],
+                        backgroundColor: [
+                            '#10b981',
+                            '#f59e0b',
+                            '#ef4444',
+                            '#6b7280'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.parsed + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function generateMockData() {
+            return {
+                systemHealth: [
+                    { service: 'database', status: 'healthy', response_time_ms: 45 },
+                    { service: 's3_storage', status: 'healthy', response_time_ms: 120 },
+                    { service: 'lambda_functions', status: 'warning', response_time_ms: 890 },
+                    { service: 'sqs_queues', status: 'healthy', response_time_ms: 23 }
+                ],
+                integrationMetrics: [
+                    {
+                        system: 'SIM',
+                        files_processed_today: 156,
+                        success_rate: 98.7,
+                        avg_processing_time_minutes: 3.2,
+                        errors_last_hour: 1,
+                        last_successful_processing: new Date().toISOString()
+                    },
+                    {
+                        system: 'APM',
+                        files_processed_today: 89,
+                        success_rate: 96.1,
+                        avg_processing_time_minutes: 5.1,
+                        errors_last_hour: 2,
+                        last_successful_processing: new Date().toISOString()
+                    },
+                    {
+                        system: 'Site',
+                        files_processed_today: 23,
+                        success_rate: 100.0,
+                        avg_processing_time_minutes: 1.8,
+                        errors_last_hour: 0,
+                        last_successful_processing: new Date().toISOString()
+                    }
+                ],
+                recentLogs: generateMockLogs()
+            };
+        }
+
+        function generateMockLogs() {
+            const logLevels = ['info', 'warn', 'error'];
+            const systems = ['SIM', 'APM', 'Site'];
+            const messages = [
+                'File processed successfully',
+                'Integration completed',
+                'Validation check passed',
+                'Processing queue cleared',
+                'Database connection restored',
+                'Rate limit exceeded, retrying',
+                'Invalid data format detected',
+                'Export completed to external system'
+            ];
+
+            return Array.from({length: 20}, (_, i) => {
+                const timestamp = new Date(Date.now() - i * 5 * 60000);
+                const level = logLevels[Math.floor(Math.random() * logLevels.length)];
+                const system = systems[Math.floor(Math.random() * systems.length)];
+                const message = messages[Math.floor(Math.random() * messages.length)];
+                
+                return {
+                    timestamp: timestamp.toLocaleTimeString(),
+                    level: level,
+                    message: `[${system}] ${message}`
+                };
+            });
+        }
+
+        // Dashboard Actions
+        async function refreshDashboard() {
+            const refreshIcon = document.getElementById('refreshIcon');
+            refreshIcon.innerHTML = '<div class="loading"></div>';
+            
+            try {
+                await loadDashboardData();
+                renderStatusOverview();
+                renderIntegrationList();
+                renderHealthMetrics();
+                renderLogs();
+                updateLastRefreshed();
+                
+                // Update charts with new data
+                if (performanceChart) {
+                    // In a real implementation, update with actual new data
+                    performanceChart.update();
+                }
+                
+                showAlert('Success', 'Dashboard refreshed successfully', 'success');
+                
+            } catch (error) {
+                showAlert('Refresh Error', `Failed to refresh dashboard: ${error.message}`, 'error');
+            } finally {
+                refreshIcon.innerHTML = '🔄';
+            }
+        }
+
+        function startAutoRefresh() {
+            refreshTimer = setInterval(refreshDashboard, DASHBOARD_CONFIG.refreshInterval);
+        }
+
+        function updateLastRefreshed() {
+            document.getElementById('lastUpdated').textContent = 
+                `Last updated: ${new Date().toLocaleTimeString()}`;
+        }
+
+        function showLoading(show) {
+            // Implementation for loading state
+        }
+
+        function showAlert(title, message, type = 'info') {
+            const banner = document.getElementById('alertBanner');
+            const titleEl = document.getElementById('alertTitle');
+            const descEl = document.getElementById('alertDescription');
+            
+            titleEl.textContent = title;
+            descEl.textContent = message;
+            banner.classList.add('visible');
+            
+            // Auto-dismiss success messages
+            if (type === 'success') {
+                setTimeout(dismissAlert, 3000);
+            }
+        }
+
+        function dismissAlert() {
+            document.getElementById('alertBanner').classList.remove('visible');
+        }
+
+        function viewDetails() {
+            // Implementation for viewing alert details
+        }
+
+        // System Actions
+        async function syncSystem(system) {
+            try {
+                showAlert('Sync Started', `Initiating sync for ${system} system`, 'info');
+                
+                const response = await fetch(`${DASHBOARD_CONFIG.apiBaseUrl}/sync`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        target_system: system,
+                        sync_type: 'incremental'
+                    })
+                });
+                
+                if (response.ok) {
+                    showAlert('Sync Complete', `${system} sync completed successfully`, 'success');
+                    setTimeout(refreshDashboard, 2000);
+                } else {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                
+            } catch (error) {
+                showAlert('Sync Error', `Failed to sync ${system}: ${error.message}`, 'error');
+            }
+        }
+
+        function viewSystemLogs(system) {
+            // Implementation for viewing system-specific logs
+            showAlert('System Logs', `Viewing logs for ${system} system`, 'info');
+        }
+
+        function configureSystem(system) {
+            // Implementation for system configuration
+            showAlert('Configuration', `Opening configuration for ${system} system`, 'info');
+        }
+
+        // Modal Functions
+        function openManualSync() {
+            document.getElementById('syncModal').style.display = 'block';
+        }
+
+        function closeSyncModal() {
+            document.getElementById('syncModal').style.display = 'none';
+        }
+
+        async function executeSyncAction() {
+            const system = document.getElementById('syncSystem').value;
+            const type = document.getElementById('syncType').value;
+            const priority = document.getElementById('syncPriority').value;
+            
+            const button = document.getElementById('syncButtonText');
+            button.innerHTML = '<div class="loading"></div> Syncing...';
+            
+            try {
+                const response = await fetch(`${DASHBOARD_CONFIG.apiBaseUrl}/sync`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        target_system: system,
+                        sync_type: type,
+                        priority: priority
+                    })
+                });
+                
+                if (response.ok) {
+                    showAlert('Manual Sync', 'Synchronization started successfully', 'success');
+                    closeSyncModal();
+                    setTimeout(refreshDashboard, 3000);
+                } else {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                
+            } catch (error) {
+                showAlert('Sync Error', `Failed to start synchronization: ${error.message}`, 'error');
+            } finally {
+                button.textContent = 'Start Synchronization';
+            }
+        }
+
+        // Quick Actions
+        async function triggerFullSync() {
+            if (confirm('This will trigger a full data synchronization across all systems. This may take several minutes. Continue?')) {
+                showAlert('Full Sync', 'Starting full data synchronization...', 'info');
+                await syncSystem('all');
+            }
+        }
+
+        async function restartProcessing() {
+            if (confirm('This will restart all processing queues. Continue?')) {
+                showAlert('Processing Restart', 'Restarting processing queues...', 'info');
+            }
+        }
+
+        async function clearErrorQueue() {
+            if (confirm('This will clear all items from the error queue. Continue?')) {
+                showAlert('Error Queue', 'Clearing error queue...', 'info');
+            }
+        }
+
+        async function generateReport() {
+            showAlert('Report Generation', 'Generating comprehensive status report...', 'info');
+            
+            // Simulate report generation
+            setTimeout(() => {
+                const reportData = {
+                    timestamp: new Date().toISOString(),
+                    systemHealth: dashboardData.systemHealth,
+                    integrationMetrics: dashboardData.integrationMetrics,
+                    summary: 'System operating within normal parameters'
+                };
+                
+                const blob = new Blob([JSON.stringify(reportData, null, 2)], 
+                    { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `atlas-status-report-${new Date().toISOString().split('T')[0]}.json`;
+                a.click();
+                
+                URL.revokeObjectURL(url);
+                showAlert('Report Ready', 'Status report downloaded successfully', 'success');
+            }, 2000);
+        }
+
+        // Widget Actions
+        function exportMetrics() {
+            showAlert('Export', 'Exporting performance metrics...', 'info');
+        }
+
+        function configureAlerts() {
+            showAlert('Alert Configuration', 'Opening alert configuration panel...', 'info');
+        }
+
+        function runQualityCheck() {
+            showAlert('Quality Check', 'Running comprehensive data quality check...', 'info');
+        }
+
+        function viewQualityReport() {
+            showAlert('Quality Report', 'Opening detailed data quality report...', 'info');
+        }
+
+        function clearLogs() {
+            document.getElementById('logContainer').innerHTML = 
+                '<div class="log-entry"><span class="log-timestamp">' + 
+                new Date().toLocaleTimeString() + 
+                '</span><span class="log-level info">[INFO]</span><span class="log-message">Log history cleared</span></div>';
+        }
+
+        function downloadLogs() {
+            const logs = dashboardData.recentLogs.map(log => 
+                `${log.timestamp} [${log.level.toUpperCase()}] ${log.message}`
+            ).join('\n');
+            
+            const blob = new Blob([logs], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `atlas-logs-${new Date().toISOString().split('T')[0]}.txt`;
+            a.click();
+            
+            URL.revokeObjectURL(url);
+            showAlert('Logs Downloaded', 'System logs downloaded successfully', 'success');
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('syncModal');
+            if (event.target === modal) {
+                closeSyncModal();
+            }
+        }
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', function() {
+            if (refreshTimer) {
+                clearInterval(refreshTimer);
+            }
+        });
+    </script>
+</body>
+</html>
